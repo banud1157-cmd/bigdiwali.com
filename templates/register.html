@@ -1,32 +1,186 @@
 {% extends "base.html" %}
-{% block title %}Register • DIWALI OFFERS{% endblock %}
+{% block title %}Register • Gaming UI Portal{% endblock %}
 
 {% block content %}
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<style>
+  body {
+    background-color: #090d16 !important;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 35%),
+      radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 35%),
+      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+    color: #f8fafc !important;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
 
-<section class="auth-wrap">
-  <div class="auth-art">
-    <div class="eyebrow">JOIN THE CELEBRATION</div>
-    <h1>Your Festive<br><span>Journey Starts.</span></h1>
-    <p>Create a local profile and explore the website.</p>
-    <div class="spark">✦ ✧ ✦</div>
+  .reg-shell {
+    max-width: 940px;
+    margin: 26px auto;
+    padding: 0 14px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .reg-shell {
+      grid-template-columns: 1fr 1.1fr;
+      align-items: stretch;
+    }
+  }
+
+  .reg-promo-card {
+    background: linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(168, 85, 247, 0.35);
+    border-radius: 16px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .reg-promo-card .tag {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .reg-promo-card h2 {
+    margin: 0 0 12px;
+    font-size: 32px;
+    line-height: 1.15;
+    color: #ffffff;
+  }
+
+  .reg-promo-card h2 span {
+    color: #38bdf8;
+  }
+
+  .reg-promo-card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #94a3b8;
+  }
+
+  .reg-box-card {
+    background: rgba(15, 23, 42, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .reg-box-card .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: #38bdf8;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .reg-box-card h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    color: #ffffff;
+  }
+
+  .reg-box-card .sub {
+    margin: 0 0 18px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .reg-box-card label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 6px;
+  }
+
+  .reg-box-card input {
+    width: 100%;
+    padding: 11px 12px;
+    margin-bottom: 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    background: rgba(30, 41, 59, 0.85);
+    color: #ffffff;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  .reg-box-card input:focus {
+    outline: none;
+    border-color: #38bdf8;
+  }
+
+  .reg-submit-btn {
+    width: 100%;
+    padding: 11px 16px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #2563eb, #7c3aed);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+  }
+
+  .reg-footer-note {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+
+  .reg-footer-note a {
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 600;
+  }
+</style>
+
+<div class="reg-shell">
+  <div class="reg-promo-card">
+    <div class="tag">PLAYER & DEMO PROFILE</div>
+    <h2>Start Your<br><span>Arena Journey.</span></h2>
+    <p>Create a demo account to test dashboard plans, wallet views, and referral UI flows.</p>
   </div>
-  <div class="auth-card">
-    <div class="eyebrow">REGISTRATION OPEN • 01-10-2026</div>
-    <h2>Create account</h2>
-    <p class="muted">All fields are stored only in your Money Earn.</p>
-    <form method="post">
-      <label>Full Name</label>
-      <input name="name" placeholder="Enter your name" required minlength="2">
-      <label>Mobile Number</label>
-      <input name="mobile" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" required>
-      <label>Password</label>
-      <input type="password" name="password" placeholder="Minimum 6 characters" required minlength="6">
-      <label>Referral Code <span class="muted">(optional)</span></label>
-      <input name="referral" placeholder="Enter referral code">
-      <button class="btn primary full">Register Now</button>
+
+  <div class="reg-box-card">
+    <div class="eyebrow">ACCOUNT SETUP</div>
+    <h1>Create account</h1>
+    <p class="sub">Fill in your details to create a demo profile.</p>
+
+    <form method="POST">
+      <label for="name">Full Name</label>
+      <input id="name" name="name" type="text" placeholder="Enter your name" required>
+
+      <label for="phone">Mobile Number</label>
+      <input id="phone" name="phone" type="text" placeholder="10-digit mobile number" required>
+
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" placeholder="Minimum 6 characters" required>
+
+      <label for="referral">Referral Code (optional)</label>
+      <input id="referral" name="referral" type="text" placeholder="Enter referral code">
+
+      <button type="submit" class="reg-submit-btn">Register Now</button>
     </form>
-    <p class="center muted">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+
+    <div class="reg-footer-note">
+      Already registered? <a href="{{ url_for('login') }}">Login</a>
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}
