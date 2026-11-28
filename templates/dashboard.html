@@ -68,42 +68,20 @@
     text-decoration: none;
   }
 
-  /* Normal Plan / VIP Plan Switcher */
-  .plan-switcher {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
+  .section-bar {
     background: #ffffff;
-    padding: 6px;
+    padding: 10px 14px;
     border-radius: 12px;
     border: 1px solid #dbeafe;
     margin-bottom: 18px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   }
 
-  .plan-tab-btn {
-    border: none;
-    background: transparent;
-    color: #1e3a8a;
-    font-size: 15px;
+  .section-bar h2 {
+    margin: 0;
+    font-size: 16px;
     font-weight: 700;
-    padding: 10px 12px;
-    border-radius: 9px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .plan-tab-btn.active {
-    background: #1d4ed8;
-    color: #ffffff;
-  }
-
-  .plan-group {
-    display: none;
-  }
-
-  .plan-group.active {
-    display: block;
+    color: #1d4ed8;
   }
 
   .cards-grid {
@@ -119,7 +97,6 @@
     }
   }
 
-  /* Card Design matching mkl.jpeg */
   .item-plan-card {
     position: relative;
     background: #ffffff;
@@ -306,83 +283,42 @@
     </div>
   </div>
 
-  <!-- Normal Plan / VIP Plan Tabs -->
-  <div class="plan-switcher">
-    <button type="button" class="plan-tab-btn active" id="tabNormalBtn" onclick="switchPlanTab('normal')">
-      Normal Plan
-    </button>
-    <button type="button" class="plan-tab-btn" id="tabVipBtn" onclick="switchPlanTab('vip')">
-      VIP Plan
-    </button>
+  <!-- Normal Plans Header -->
+  <div class="section-bar">
+    <h2>Normal Plans</h2>
   </div>
 
-  <!-- Normal Plans Section -->
-  <div id="groupNormal" class="plan-group active">
-    <div class="cards-grid">
-      {% for offer in offers %}
-        {% set total_val = offer.daily * offer.days %}
-        <article class="item-plan-card">
-          <div class="corner-tag">{{ offer.tag if offer.tag else 'Popular' }}</div>
-          <div class="card-row">
-            <div class="card-img-box">
-  {% set fallback_img = 'plan' ~ loop.index ~ '.png' if loop.index <= 4 else 'plan1.png' %}
-  <img
-    src="{{ url_for('static', filename='images/' + (offer.image if offer.image else fallback_img)) }}"
-    onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/' + fallback_img) }}';"
-    alt="{{ offer.name }}"
-  >
-</div>
-            <div class="card-details">
-              <div class="card-title">{{ offer.name }} ({{ offer.days }} days)</div>
-              <div class="card-price">₹{{ "{:,}".format(offer.deposit) }}</div>
-              <div class="metric-box">
-                <span>Daily</span>
-                <strong>₹{{ "{:,}".format(offer.daily) }}</strong>
-              </div>
-              <div class="metric-box">
-                <span>Total</span>
-                <strong>₹{{ "{:,}".format(total_val) }}</strong>
-              </div>
+  <!-- Normal Plans Cards -->
+  <div class="cards-grid">
+    {% for offer in offers %}
+      {% set total_val = offer.daily * offer.days %}
+      {% set card_img = 'plan' ~ (((loop.index - 1) % 6) + 1) ~ '.png' %}
+      <article class="item-plan-card">
+        <div class="corner-tag">{{ offer.tag if offer.tag else 'Popular' }}</div>
+        <div class="card-row">
+          <div class="card-img-box">
+            <img
+              src="{{ url_for('static', filename='images/' + card_img) }}"
+              onerror="this.onerror=null; this.src='{{ url_for('static', filename='images/plan1.png') }}';"
+              alt="{{ offer.name }}"
+            >
+          </div>
+          <div class="card-details">
+            <div class="card-title">{{ offer.name }} ({{ offer.days }} days)</div>
+            <div class="card-price">₹{{ "{:,}".format(offer.deposit) }}</div>
+            <div class="metric-box">
+              <span>Daily</span>
+              <strong>₹{{ "{:,}".format(offer.daily) }}</strong>
+            </div>
+            <div class="metric-box">
+              <span>Total</span>
+              <strong>₹{{ "{:,}".format(total_val) }}</strong>
             </div>
           </div>
-          <a class="buy-now-btn" href="{{ url_for('checkout', offer_id=offer.id) }}">Buy Now</a>
-        </article>
-      {% endfor %}
-    </div>
-  </div>
-
-  <!-- VIP Plans Section -->
-  <div id="groupVip" class="plan-group">
-    <div class="cards-grid">
-      {% for offer in offers %}
-        {% if loop.index >= 2 or offers|length == 1 %}
-          {% set vip_deposit = offer.deposit * 2 %}
-          {% set vip_daily = offer.daily * 2 %}
-          {% set vip_total = vip_daily * offer.days %}
-          <article class="item-plan-card">
-            <div class="corner-tag">VIP</div>
-            <div class="card-row">
-              <div class="card-img-box">
-                <img src="{{ url_for('static', filename='images/' + offer.image) }}" alt="VIP {{ offer.name }}">
-              </div>
-              <div class="card-details">
-                <div class="card-title">VIP {{ offer.name }} ({{ offer.days }} days)</div>
-                <div class="card-price">₹{{ "{:,}".format(vip_deposit) }}</div>
-                <div class="metric-box">
-                  <span>Daily</span>
-                  <strong>₹{{ "{:,}".format(vip_daily) }}</strong>
-                </div>
-                <div class="metric-box">
-                  <span>Total</span>
-                  <strong>₹{{ "{:,}".format(vip_total) }}</strong>
-                </div>
-              </div>
-            </div>
-            <a class="buy-now-btn" href="{{ url_for('checkout', offer_id=offer.id) }}">Buy Now</a>
-          </article>
-        {% endif %}
-      {% endfor %}
-    </div>
+        </div>
+        <a class="buy-now-btn" href="{{ url_for('checkout', offer_id=offer.id) }}">Buy Now</a>
+      </article>
+    {% endfor %}
   </div>
 
   <!-- Existing Withdrawal Action -->
@@ -412,25 +348,4 @@
     </a>
   </div>
 </div>
-
-<script>
-  function switchPlanTab(tabName) {
-    const normalGroup = document.getElementById("groupNormal");
-    const vipGroup = document.getElementById("groupVip");
-    const btnNormal = document.getElementById("tabNormalBtn");
-    const btnVip = document.getElementById("tabVipBtn");
-
-    if (tabName === "vip") {
-      vipGroup.classList.add("active");
-      normalGroup.classList.remove("active");
-      btnVip.classList.add("active");
-      btnNormal.classList.remove("active");
-    } else {
-      normalGroup.classList.add("active");
-      vipGroup.classList.remove("active");
-      btnNormal.classList.add("active");
-      btnVip.classList.remove("active");
-    }
-  }
-</script>
 {% endblock %}
