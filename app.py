@@ -12,7 +12,7 @@ DB_PATH = os.path.join(BASE_DIR, "diwali_demo.db")
 
 app = Flask(__name__)
 app.secret_key = os.environ.get(
-    "SECRET_KEY", "local-demo-change-this-secret-key"
+    "SECRET_KEY", "arena-demo-secret-key-2026-stable"
 )
 
 # Local admin credentials.
@@ -20,17 +20,17 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "ChangeMe123!")
 
 OFFERS = [
-    {"id": "offer0", "name": "Pocket Spark", "deposit": 200, "daily": 75, "days": 10, "image": "diwali1.svg", "tag": "STARTER PICK"},
-    {"id": "offer1", "name": "Diwali Spark", "deposit": 500, "daily": 300, "days": 10, "image": "diwali1.svg", "tag": "FESTIVE PICK"},
-    {"id": "offer2", "name": "Golden Glow", "deposit": 1000, "daily": 500, "days": 15, "image": "diwali2.svg", "tag": "POPULAR"},
-    {"id": "offer3", "name": "Mega Celebration", "deposit": 1500, "daily": 1500, "days": 15, "image": "diwali3.svg", "tag": "MEGA DEMO"},
-    {"id": "offer4", "name": "Double Dhamaka", "deposit": 2000, "daily": 1500, "days": 5, "image": "diwali4.svg", "tag": "SPECIAL"},
-    {"id": "offer5", "name": "Grand Dhamaka", "deposit": 5000, "daily": 2000, "days": 5, "image": "diwali4.svg", "tag": "SPECIAL"},
+    {"id": "offer0", "name": "Pocket Spark", "deposit": 200, "daily": 75, "days": 10, "image": "plan1.png", "tag": "STARTER PICK"},
+    {"id": "offer1", "name": "Diwali Spark", "deposit": 500, "daily": 300, "days": 10, "image": "plan2.png", "tag": "FESTIVE PICK"},
+    {"id": "offer2", "name": "Golden Glow", "deposit": 1000, "daily": 500, "days": 15, "image": "plan3.png", "tag": "POPULAR"},
+    {"id": "offer3", "name": "Mega Celebration", "deposit": 1500, "daily": 1500, "days": 15, "image": "plan4.png", "tag": "MEGA DEMO"},
+    {"id": "offer4", "name": "Double Dhamaka", "deposit": 2000, "daily": 1500, "days": 5, "image": "plan5.png", "tag": "SPECIAL"},
+    {"id": "offer5", "name": "Grand Dhamaka", "deposit": 5000, "daily": 2000, "days": 5, "image": "plan6.png", "tag": "SPECIAL"},
 ]
 
 
 def db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(DB_PATH, timeout=15, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -73,6 +73,7 @@ def init_db():
             utr TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'PENDING',
             screenshot TEXT,
+            amount INTEGER NOT NULL DEFAULT 0,
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
 
@@ -85,7 +86,6 @@ def init_db():
             created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
 
-        # Add amount column to UTR table if missing
         existing_utr_columns = [
             row["name"] for row in con.execute("PRAGMA table_info(utr_submissions)").fetchall()
         ]
@@ -94,6 +94,10 @@ def init_db():
 
         if "screenshot" not in existing_utr_columns:
             con.execute("ALTER TABLE utr_submissions ADD COLUMN screenshot TEXT")
+
+
+# Ensure tables exist even when started via Gunicorn on Render
+init_db()
 
 
 def current_user():
@@ -139,11 +143,19 @@ def index():
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    init_db()
     if request.method == "POST":
         name = request.form.get("name", "").strip()
-        mobile = re.sub(r"\D", "", request.form.get("mobile", ""))
+        mobile_raw = request.form.get("mobile") or request.form.get("phone") or ""
+        mobile = re.sub(r"\D", "", mobile_raw)
+        if len(mobile) == 12 and mobile.startswith("91"):
+            mobile = mobile[2:]
+        elif len(mobile) == 11 and mobile.startswith("0"):
+            mobile = mobile[1:]
+
         password = request.form.get("password", "")
-        referral = request.form.get("referral", "").strip().upper() or None
+        referral_raw = request.form.get("referral") or request.form.get("referral_code") or ""
+        referral = referral_raw.strip().upper() or None
 
         if len(name) < 2 or len(mobile) != 10 or len(password) < 6:
             flash("Name, 10-digit mobile number aur minimum 6-character password enter karein.", "error")
@@ -162,7 +174,7 @@ def register():
                 flash("Referral code nahi mila. Referral field blank chhod sakte hain.", "error")
                 return render_template("register.html")
 
-            code = "DIW" + secrets.token_hex(3).upper()
+            code = "USR" + secrets.token_hex(3).upper()
 
             cur = con.execute(
                 """INSERT INTO users
@@ -181,8 +193,15 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    init_db()
     if request.method == "POST":
-        mobile = re.sub(r"\D", "", request.form.get("mobile", ""))
+        mobile_raw = request.form.get("mobile") or request.form.get("phone") or ""
+        mobile = re.sub(r"\D", "", mobile_raw)
+        if len(mobile) == 12 and mobile.startswith("91"):
+            mobile = mobile[2:]
+        elif len(mobile) == 11 and mobile.startswith("0"):
+            mobile = mobile[1:]
+
         password = request.form.get("password", "")
 
         with db() as con:
@@ -323,10 +342,10 @@ def submit_utr():
             return render_template("utr.html", offer=offer)
 
         filename = None
-        if file and file.filename != '':
+        if file and file.filename != "":
             filename = secure_filename(file.filename)
             filename = secrets.token_hex(4) + "_" + filename
-            
+
             upload_folder = os.path.join(BASE_DIR, "static", "uploads")
             os.makedirs(upload_folder, exist_ok=True)
             file.save(os.path.join(upload_folder, filename))
