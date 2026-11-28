@@ -1,14 +1,25 @@
 {% extends "base.html" %}
-{% block title %}Home • Plan Dashboard{% endblock %}
+{% block title %}Home • Gaming Plan Dashboard{% endblock %}
 
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 
 <style>
+  body {
+    background-color: #090d16 !important;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.14), transparent 35%),
+      radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.14), transparent 35%),
+      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px !important;
+    color: #f8fafc !important;
+  }
+
   .new-dash-wrap {
     max-width: 960px;
     margin: 0 auto;
-    padding: 12px 0 24px;
+    padding: 14px 0 28px;
     font-family: "Segoe UI", Arial, sans-serif;
   }
 
@@ -18,29 +29,30 @@
     justify-content: space-between;
     align-items: center;
     gap: 14px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(56, 189, 248, 0.25);
     border-radius: 14px;
     padding: 16px 18px;
     margin-bottom: 16px;
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(8px);
   }
 
   .top-welcome-box h1 {
     margin: 2px 0;
     font-size: 22px;
-    color: #0f172a;
+    color: #f8fafc;
   }
 
   .top-welcome-box p {
     margin: 0;
     font-size: 13px;
-    color: #64748b;
+    color: #94a3b8;
   }
 
   .wallet-badge {
-    background: #eff6ff;
-    border: 1px solid #bfdbfe;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.4);
     border-radius: 12px;
     padding: 10px 14px;
     text-align: right;
@@ -50,38 +62,39 @@
     display: block;
     font-size: 11px;
     font-weight: 700;
-    color: #1e40af;
-    letter-spacing: 0.5px;
+    color: #38bdf8;
+    letter-spacing: 0.6px;
   }
 
   .wallet-badge strong {
     display: block;
     font-size: 18px;
-    color: #0f172a;
+    color: #ffffff;
     margin: 2px 0;
   }
 
   .wallet-badge a {
     font-size: 12px;
     font-weight: 700;
-    color: #1d4ed8;
+    color: #38bdf8;
     text-decoration: none;
   }
 
   .section-bar {
-    background: #ffffff;
-    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.88);
+    padding: 11px 16px;
     border-radius: 12px;
-    border: 1px solid #dbeafe;
+    border: 1px solid rgba(168, 85, 247, 0.3);
     margin-bottom: 18px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   }
 
   .section-bar h2 {
     margin: 0;
     font-size: 16px;
     font-weight: 700;
-    color: #1d4ed8;
+    color: #e2e8f0;
+    letter-spacing: 0.4px;
   }
 
   .cards-grid {
@@ -99,19 +112,25 @@
 
   .item-plan-card {
     position: relative;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
     overflow: hidden;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .item-plan-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(56, 189, 248, 0.55);
   }
 
   .corner-tag {
     position: absolute;
     top: 12px;
     right: -28px;
-    background: #1d4ed8;
+    background: linear-gradient(90deg, #0284c7, #7c3aed);
     color: #ffffff;
     font-size: 11px;
     font-weight: 700;
@@ -130,8 +149,8 @@
     height: 112px;
     border-radius: 10px;
     overflow: hidden;
-    border: 1px solid #dbeafe;
-    background: #f1f5f9;
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    background: #0f172a;
     flex-shrink: 0;
   }
 
@@ -150,14 +169,14 @@
   .card-title {
     font-size: 13px;
     font-weight: 700;
-    color: #1e3a8a;
+    color: #38bdf8;
     margin-bottom: 3px;
   }
 
   .card-price {
     font-size: 23px;
     font-weight: 800;
-    color: #0f172a;
+    color: #ffffff;
     margin-bottom: 8px;
   }
 
@@ -165,7 +184,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #f8fafc;
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.14);
     border-radius: 7px;
     padding: 5px 8px;
     font-size: 13px;
@@ -173,12 +193,12 @@
   }
 
   .metric-box span {
-    color: #475569;
+    color: #cbd5e1;
     font-weight: 600;
   }
 
   .metric-box strong {
-    color: #1d4ed8;
+    color: #38bdf8;
     font-weight: 800;
   }
 
@@ -188,22 +208,22 @@
     text-align: center;
     text-decoration: none;
     margin-top: 12px;
-    background: #1d4ed8;
+    background: linear-gradient(90deg, #2563eb, #4f46e5);
     color: #ffffff;
     font-size: 15px;
     font-weight: 700;
     padding: 10px 14px;
     border-radius: 9px;
-    transition: background 0.2s ease;
+    transition: opacity 0.2s ease;
   }
 
   .buy-now-btn:hover {
-    background: #1e40af;
+    opacity: 0.92;
   }
 
   .action-strip {
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 16px;
@@ -217,18 +237,18 @@
   .action-strip h2 {
     margin: 0 0 2px;
     font-size: 17px;
-    color: #0f172a;
+    color: #f8fafc;
   }
 
   .action-strip p {
     margin: 0;
     font-size: 13px;
-    color: #64748b;
+    color: #94a3b8;
   }
 
   .withdraw-link-btn {
     text-decoration: none;
-    background: #0f766e;
+    background: #0d9488;
     color: #ffffff;
     font-weight: 700;
     font-size: 14px;
@@ -253,16 +273,16 @@
     justify-content: space-between;
     align-items: center;
     text-decoration: none;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.22);
     border-radius: 12px;
     padding: 14px 16px;
-    color: #0f172a;
+    color: #f8fafc;
   }
 
   .quick-card small {
     display: block;
-    color: #64748b;
+    color: #94a3b8;
     font-size: 12px;
     margin-top: 2px;
   }
@@ -272,7 +292,7 @@
   <!-- User & Wallet Header -->
   <div class="top-welcome-box">
     <div>
-      <small style="font-weight:700; color:#1d4ed8;">PLAN DASHBOARD</small>
+      <small style="font-weight:700; color:#38bdf8;">GAMING UI DASHBOARD</small>
       <h1>Hello, {{ user['name'] }}</h1>
       <p>Simulated UI layout • {{ offers|length }} sample plans available</p>
     </div>
